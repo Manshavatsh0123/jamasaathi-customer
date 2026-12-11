@@ -38,9 +38,21 @@ export type CustomerDashboardSummary = {
   total_collection: number
 }
 
+// Unwrapped shape consumed by components
 export type CustomerDashboardResponse = {
   success: boolean
   customer: CustomerDashboardCustomer
   summary: CustomerDashboardSummary
   accounts: CustomerAccountSummary[]
+}
+
+// Raw envelope the backend sends: everything nested under data:{}
+export type CustomerDashboardApiResponse = {
+  success: boolean
+  message?: string
+  data: {
+    customer: CustomerDashboardCustomer
+    summary: CustomerDashboardSummary
+    accounts: CustomerAccountSummary[]
+  }
 }

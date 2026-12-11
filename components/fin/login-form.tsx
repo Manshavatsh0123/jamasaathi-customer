@@ -11,6 +11,7 @@ import { useCustomerLoginMutation } from '@/features/auth/authApi'
 import { setCredentials } from '@/features/auth/authSlice'
 
 import { saveSession } from '@/lib/auth/sessionStorage'
+import { baseApi } from '@/lib/api/baseApi'
 
 // ---------------------------------------------
 // Login Error Handler
@@ -123,6 +124,7 @@ export function LoginForm() {
       const accessToken = response.session?.access_token
       const expiresAt = response.session?.expires_at
       const expiresIn = response.session?.expires_in
+      const user = response.data?.user
 
       // STEP 2: Validate login response.
 
@@ -130,8 +132,7 @@ export function LoginForm() {
         response.success !== true ||
         typeof accessToken !== 'string' ||
         !accessToken.trim() ||
-        !response.profile ||
-        !response.customer
+        !user
       ) {
         setFormError(
           'The server returned an incomplete login response. Please try again.',
@@ -163,13 +164,35 @@ export function LoginForm() {
         return
       }
 
-      // STEP 4: Prepare session data.
+      // STEP 4: Map data.user into the profile/customer shapes the app uses.
+
+      const profile = {
+        id: user.id,
+        username: user.username,
+        full_name: user.full_name,
+        phone: user.phone,
+        role: user.role,
+        status: 'active' as const,
+      }
+
+      const customer = {
+        id: user.id,
+        user_id: user.id,
+        customer_code: user.customer_code,
+        full_name: user.full_name,
+        phone: user.phone,
+        alternate_phone: user.alternate_phone ?? null,
+        status: 'active' as const,
+        created_at: '',
+      }
+
+      // STEP 5: Prepare session data.
 
       const session = {
         accessToken,
         expiresAt: validExpiresAt,
-        profile: response.profile,
-        customer: response.customer,
+        profile,
+        customer,
       }
 
       // STEP 5: Persist session for browser refresh.
@@ -179,6 +202,9 @@ export function LoginForm() {
       // STEP 6: Update Redux authentication state.
 
       dispatch(setCredentials(response))
+
+      // Clear any RTK Query cache from a previous user's session.
+      dispatch(baseApi.util.resetApiState())
 
       console.info('[Auth] Customer login successful')
 

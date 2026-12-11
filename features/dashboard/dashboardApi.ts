@@ -1,6 +1,9 @@
 
 import { baseApi } from '@/lib/api/baseApi'
-import type { CustomerDashboardResponse } from './dashboardTypes'
+import type {
+  CustomerDashboardResponse,
+  CustomerDashboardApiResponse,
+} from './dashboardTypes'
 
 export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -11,6 +14,17 @@ export const dashboardApi = baseApi.injectEndpoints({
       query: () => ({
         url: '/customer/dashboard/summary',
         method: 'GET',
+        // Prevent 304 Not Modified from coming back with no body.
+        cache: 'no-store',
+      }),
+      // Backend wraps under data: { customer, summary, accounts }
+      transformResponse: (
+        raw: CustomerDashboardApiResponse,
+      ): CustomerDashboardResponse => ({
+        success: raw.success,
+        customer: raw.data?.customer,
+        summary: raw.data?.summary,
+        accounts: raw.data?.accounts ?? [],
       }),
       providesTags: ['Customer'],
     }),

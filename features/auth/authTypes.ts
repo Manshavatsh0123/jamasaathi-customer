@@ -32,13 +32,19 @@ export type CustomerSession = {
 
 export type CustomerLoginResponse = {
   success: boolean
-  message: string
-  user: {
-    id: string
-    email: string
+  message?: string
+  data: {
+    user: {
+      id: string
+      username: string
+      full_name: string
+      role: string
+      customer_code: string
+      phone: string
+      alternate_phone?: string | null
+    }
+    expires_in?: number
   }
-  profile: CustomerProfile
-  customer: CustomerRecord
   session: CustomerSession
 }
 

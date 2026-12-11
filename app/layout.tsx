@@ -56,8 +56,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} light`}>
-      <body className="bg-[#e9e9e9] font-sans text-ink antialiased">
+    <html lang="en" className={`${inter.variable} light`} suppressHydrationWarning>
+      <body className="bg-[#e9e9e9] font-sans text-ink antialiased" suppressHydrationWarning>
         <ReduxProvider>{children}</ReduxProvider>
 
         {process.env.NODE_ENV === 'production' && <Analytics />}

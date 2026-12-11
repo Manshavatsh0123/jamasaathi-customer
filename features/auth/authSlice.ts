@@ -76,10 +76,38 @@ const authSlice = createSlice({
         return
       }
 
+      const user = response.data?.user
+
+      if (!user) {
+        return
+      }
+
+      // Map the flat data.user object into the profile/customer shapes
+      // the rest of the app reads from Redux state.
+      const profile: CustomerProfile = {
+        id: user.id,
+        username: user.username,
+        full_name: user.full_name,
+        phone: user.phone,
+        role: user.role,
+        status: 'active',
+      }
+
+      const customer: CustomerRecord = {
+        id: user.id,
+        user_id: user.id,
+        customer_code: user.customer_code,
+        full_name: user.full_name,
+        phone: user.phone,
+        alternate_phone: user.alternate_phone ?? null,
+        status: 'active',
+        created_at: '',
+      }
+
       state.accessToken = accessToken
       state.expiresAt = expiresAt
-      state.profile = response.profile
-      state.customer = response.customer
+      state.profile = profile
+      state.customer = customer
       state.isAuthenticated = true
       state.isInitialized = true
     },

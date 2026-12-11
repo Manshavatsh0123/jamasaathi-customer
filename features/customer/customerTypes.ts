@@ -14,6 +14,16 @@ export type CustomerDetails = {
   updated_at: string | null
 }
 
+// Raw shape returned by GET /customer/me
+export type CustomerMeApiResponse = {
+  success: boolean
+  message?: string
+  data: {
+    customer: CustomerDetails
+  }
+}
+
+// Unwrapped shape consumed by the page (data.customer hoisted to top level)
 export type CustomerMeResponse = {
   success: boolean
   message?: string

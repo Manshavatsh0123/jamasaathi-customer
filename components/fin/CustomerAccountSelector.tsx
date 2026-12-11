@@ -19,6 +19,7 @@ import {
 } from '@/features/payments/paymentsApi'
 
 import type { CustomerAccount } from '@/features/payments/paymentsTypes'
+import { useAppSelector } from '@/lib/store/hooks'
 
 type CustomerAccountSelectorProps = {
   onAccountChange?: (accountId: string) => void
@@ -89,12 +90,17 @@ function DetailRow({
 export default function CustomerAccountSelector({
   onAccountChange,
 }: CustomerAccountSelectorProps) {
+  const isInitialized = useAppSelector((state) => state.auth.isInitialized)
+
   const {
     data,
     isLoading,
     isError,
     refetch,
-  } = useFetchCustomerAccountsQuery()
+  } = useFetchCustomerAccountsQuery(undefined, {
+    // Wait for SessionHydrator to restore the token before firing.
+    skip: !isInitialized,
+  })
 
   const accounts: CustomerAccount[] = data?.accounts ?? []
   const [selectedId, setSelectedId] = useState('')
@@ -129,7 +135,7 @@ export default function CustomerAccountSelector({
     skip: !selectedAccount?.id,
   })
 
-  if (isLoading) {
+  if (!isInitialized || isLoading) {
     return (
       <section className="rounded-2xl border border-[var(--hs-primary-border)] bg-[var(--hs-surface)] p-5 shadow-sm">
         <div className="flex items-center gap-3">

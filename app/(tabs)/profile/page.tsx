@@ -9,8 +9,9 @@ import { useFetchCustomerMeQuery } from '@/features/customer/customerApi'
 import { MobileShell } from '@/components/fin/mobile-shell'
 import { Card, SettingsRow, dividerClass, rowClass, } from '@/components/fin/ui'
 import { cn } from '@/lib/utils'
-import { useAppDispatch } from '@/lib/store/hooks'
+import { useAppDispatch, useAppSelector } from '@/lib/store/hooks'
 import { logout } from '@/features/auth/authSlice'
+import { baseApi } from '@/lib/api/baseApi'
 import DetailRow from '@/components/fin/DetailRow'
 import formatDate from '@/components/fin/formatDate'
 
@@ -22,13 +23,19 @@ export default function ProfilePage() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
+  const isInitialized = useAppSelector((state) => state.auth.isInitialized)
+
   const {
     data,
     isLoading,
     isError,
     error,
     refetch,
-  } = useFetchCustomerMeQuery()
+  } = useFetchCustomerMeQuery(undefined, {
+    // Wait for SessionHydrator to restore the token before firing.
+    // Without this the query runs on the first render with no token.
+    skip: !isInitialized,
+  })
 
   const customer = data?.customer
 
@@ -38,12 +45,13 @@ export default function ProfilePage() {
     setIsLoggingOut(true)
 
     dispatch(logout())
+    dispatch(baseApi.util.resetApiState())
 
     router.replace('/login')
     router.refresh()
   }
 
-  if (isLoading) {
+  if (!isInitialized || isLoading) {
     return (
       <MobileShell nav watermark="PROFILE" className="pb-32 md:pb-12">
         <div
@@ -179,7 +187,7 @@ export default function ProfilePage() {
             />
             <DetailRow
               label="Nominee Name"
-              value={customer.nominee_name}
+              value={customer.nominee_name ?? 'Not added'}
               icon={Heart}
             />
           </Card>
